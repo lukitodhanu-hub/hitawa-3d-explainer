@@ -19,7 +19,12 @@ SCRIPT = (
 )
 
 async def main():
-    communicate = edge_tts.Communicate(SCRIPT, "id-ID-ArdiNeural", rate="-4%")
+    communicate = edge_tts.Communicate(
+        SCRIPT,
+        "id-ID-GadisNeural",
+        rate="-2%",
+        pitch="+20Hz",
+    )
     await communicate.save("voiceover_raw.mp3")
 
 if __name__ == "__main__":
