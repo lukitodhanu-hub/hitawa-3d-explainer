@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HITAWA — 3D Cutaway Explainer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="stage-wrapper">
+      <div id="stage">
+        <canvas id="webgl-canvas"></canvas>
+
+        <!-- Floating Minimalist Callout Labels -->
+        <div id="labels-layer"></div>
+
+        <!-- Viral Lower-Third Captions (~22% from bottom) -->
+        <div id="captions-layer">
+          <div id="caption-box"></div>
+        </div>
+
+        <!-- Subtle Stage Indicator -->
+        <div id="stage-badge">HITAWA • HERBAL ETAWA</div>
+
+        <!-- Toggleable Preview HUD (Press H to hide/show) -->
+        <div id="preview-hud">
+          <div class="hud-row">
+            <button id="btn-play" type="button">▶ Play</button>
+            <span id="time-display">00:00.0 / 00:00.0</span>
+            <span id="scene-display">Stage 1: The Hook</span>
+            <span class="hud-hint">Tekan <b>H</b> untuk sembunyikan HUD</span>
+          </div>
+          <input id="scrubber" type="range" min="0" max="60" step="0.01" value="0" />
+          <audio id="voice-audio" src="/voiceover.mp3" preload="auto"></audio>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
