@@ -23,7 +23,6 @@ def norm(tok):
     return re.sub(r"[^\w]", "", tok.lower())
 
 def align_to_script(raw_words, script_text):
-    # Pre-split obvious merged hyphen tokens like "diam" + "-diam"
     merged = []
     for w in raw_words:
         if w["word"].startswith("-") and merged:
@@ -55,7 +54,6 @@ def align_to_script(raw_words, script_text):
                 s = round(t_start + k * step, 3)
                 e = round(t_start + (k + 1) * step, 3)
                 aligned.append({"word": script_tokens[sj], "start": s, "end": e})
-        # tag == "delete" drops spurious ASR artifacts
     return aligned
 
 def main():
@@ -81,41 +79,73 @@ def main():
 
     words = align_to_script(raw_words, SCRIPT)
 
-    # Map the 5 visual stages monotonically using keyword triggers
-    def find_word_start(keywords, default_time, min_time=0.0):
+    def find_word_start(keywords, default_time, min_time=-0.1):
         for w in words:
             if w["start"] <= min_time:
                 continue
             lw = w["word"].lower().strip(".,?:!")
             if any(k in lw for k in keywords):
                 return w["start"]
-        return max(min_time + 1.0, default_time)
+        return max(min_time + 0.8, default_time)
 
-    t_s1 = find_word_start(["sekarang", "bedah", "segelas"], round(duration * 0.17, 2), min_time=3.0)
-    t_s2 = find_word_start(["uji", "penyerapan", "membuktikan"], round(duration * 0.40, 2), min_time=t_s1 + 2.0)
-    t_s3 = find_word_start(["begitu", "tiba", "kurkumin"], round(duration * 0.62, 2), min_time=t_s2 + 2.0)
-    t_s4 = find_word_start(["kesimpulan", "prengus", "bebas"], round(duration * 0.82, 2), min_time=t_s3 + 2.0)
+    # 11 distinct timestamp-synced scenes matching every sentence/clause
+    t1 = find_word_start(["balik", "rasa", "ngilu"], 4.14, min_time=2.5)
+    t2 = find_word_start(["sekarang", "bedah", "segelas"], 10.02, min_time=t1 + 2.0)
+    t3 = find_word_start(["secara", "mikroskopis", "cairan"], 13.94, min_time=t2 + 2.0)
+    t4 = find_word_start(["melainkan", "paduan"], 18.36, min_time=t3 + 2.0)
+    t5 = find_word_start(["uji", "penyerapan", "membuktikan"], 27.68, min_time=t4 + 3.0)
+    t6 = find_word_start(["sehingga", "langsung", "menembus"], 33.70, min_time=t5 + 2.0)
+    t7 = find_word_start(["begitu", "tiba", "sendi"], 39.80, min_time=t6 + 2.0)
+    t8 = find_word_start(["sementara", "kalsium", "magnesiumnya"], 46.60, min_time=t7 + 2.0)
+    t9 = find_word_start(["kesimpulan", "bebas", "prengus"], 50.76, min_time=t8 + 2.0)
+    t10 = find_word_start(["membantu", "menjaga", "lincah"], 56.90, min_time=t9 + 2.0)
 
     scenes = [
-        {"id": "start", "title": "Temuan Awal", "start": 0.0, "end": t_s1},
-        {"id": "middle_1", "title": "Bedah Sampel Hitawa", "start": t_s1, "end": t_s2},
-        {"id": "middle_2", "title": "Uji Penyerapan Seluler", "start": t_s2, "end": t_s3},
-        {"id": "near_end", "title": "Aksi di Sendi & Tulang", "start": t_s3, "end": t_s4},
-        {"id": "ending", "title": "Kesimpulan Forensik", "start": t_s4, "end": round(duration, 3)}
+        {"id": "hook_joint", "title": "1. Scan Sendi Kaku", "start": 0.0, "end": t1},
+        {"id": "hook_erosion", "title": "2. Erosi & Radang", "start": t1, "end": t2},
+        {"id": "cup_slice", "title": "3. Belah Gelas Hitawa", "start": t2, "end": t3},
+        {"id": "cup_micro", "title": "4. Uji Mikroskopis", "start": t3, "end": t4},
+        {"id": "ingredients", "title": "5. 6 Bahan Aktif", "start": t4, "end": t5},
+        {"id": "compare_size", "title": "6. Partikel Mikro vs Sapi", "start": t5, "end": t6},
+        {"id": "membrane_absorb", "title": "7. Tembus ke Darah", "start": t6, "end": t7},
+        {"id": "joint_calm", "title": "8. Kurkumin Redam Radang", "start": t7, "end": t8},
+        {"id": "bone_lock", "title": "9. Kalsium Kunci Tulang", "start": t8, "end": t9},
+        {"id": "stomach_shield", "title": "10. Aman di Lambung", "start": t9, "end": t10},
+        {"id": "finale_harmony", "title": "11. Sendi Lincah Aktif", "start": t10, "end": round(duration, 3)},
+    ]
+
+    # Exact sub-beats for each ingredient inside scene 5
+    i_etawa = find_word_start(["etawa"], 20.06, min_time=t4)
+    i_jahe = find_word_start(["jahe"], 21.14, min_time=i_etawa)
+    i_kunyit = find_word_start(["kunyit"], 22.54, min_time=i_jahe)
+    i_temulawak = find_word_start(["temulawak"], 23.38, min_time=i_kunyit)
+    i_kayumanis = find_word_start(["kayu"], 24.46, min_time=i_temulawak)
+    i_madu = find_word_start(["madu"], 25.78, min_time=i_kayumanis)
+
+    ingredients = [
+        {"id": "etawa", "label": "Susu Kambing Etawa", "start": i_etawa},
+        {"id": "jahe", "label": "Jahe Merah", "start": i_jahe},
+        {"id": "kunyit", "label": "Kunyit (Kurkumin)", "start": i_kunyit},
+        {"id": "temulawak", "label": "Temulawak", "start": i_temulawak},
+        {"id": "kayumanis", "label": "Kayu Manis", "start": i_kayumanis},
+        {"id": "madu", "label": "Madu Alami", "start": i_madu},
     ]
 
     timeline = {
         "duration": round(duration, 3),
         "words": words,
-        "scenes": scenes
+        "scenes": scenes,
+        "ingredients": ingredients,
     }
 
     with open("src/timeline.json", "w", encoding="utf-8") as f:
         json.dump(timeline, f, indent=2, ensure_ascii=False)
 
-    print(f"Extracted {len(words)} aligned words, duration={duration:.2f}s")
+    print(f"Extracted {len(words)} words, {len(scenes)} scenes, {len(ingredients)} ingredient beats (duration={duration:.2f}s)")
     for s in scenes:
-        print(f"  {s['id']}: {s['start']:.2f}s -> {s['end']:.2f}s")
+        print(f"  {s['id']:16s}: {s['start']:5.2f}s -> {s['end']:5.2f}s  ({s['title']})")
+    for ing in ingredients:
+        print(f"  ing {ing['id']:10s}: {ing['start']:5.2f}s  ({ing['label']})")
 
 if __name__ == "__main__":
     main()

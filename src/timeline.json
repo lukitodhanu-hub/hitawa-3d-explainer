@@ -589,34 +589,102 @@
   ],
   "scenes": [
     {
-      "id": "start",
-      "title": "Temuan Awal",
+      "id": "hook_joint",
+      "title": "1. Scan Sendi Kaku",
       "start": 0.0,
+      "end": 4.36
+    },
+    {
+      "id": "hook_erosion",
+      "title": "2. Erosi & Radang",
+      "start": 4.36,
       "end": 10.02
     },
     {
-      "id": "middle_1",
-      "title": "Bedah Sampel Hitawa",
+      "id": "cup_slice",
+      "title": "3. Belah Gelas Hitawa",
       "start": 10.02,
+      "end": 13.94
+    },
+    {
+      "id": "cup_micro",
+      "title": "4. Uji Mikroskopis",
+      "start": 13.94,
+      "end": 18.36
+    },
+    {
+      "id": "ingredients",
+      "title": "5. 6 Bahan Aktif",
+      "start": 18.36,
       "end": 27.68
     },
     {
-      "id": "middle_2",
-      "title": "Uji Penyerapan Seluler",
+      "id": "compare_size",
+      "title": "6. Partikel Mikro vs Sapi",
       "start": 27.68,
+      "end": 33.7
+    },
+    {
+      "id": "membrane_absorb",
+      "title": "7. Tembus ke Darah",
+      "start": 33.7,
       "end": 39.8
     },
     {
-      "id": "near_end",
-      "title": "Aksi di Sendi & Tulang",
+      "id": "joint_calm",
+      "title": "8. Kurkumin Redam Radang",
       "start": 39.8,
+      "end": 46.6
+    },
+    {
+      "id": "bone_lock",
+      "title": "9. Kalsium Kunci Tulang",
+      "start": 46.6,
       "end": 50.76
     },
     {
-      "id": "ending",
-      "title": "Kesimpulan Forensik",
+      "id": "stomach_shield",
+      "title": "10. Aman di Lambung",
       "start": 50.76,
+      "end": 56.9
+    },
+    {
+      "id": "finale_harmony",
+      "title": "11. Sendi Lincah Aktif",
+      "start": 56.9,
       "end": 63.312
+    }
+  ],
+  "ingredients": [
+    {
+      "id": "etawa",
+      "label": "Susu Kambing Etawa",
+      "start": 20.06
+    },
+    {
+      "id": "jahe",
+      "label": "Jahe Merah",
+      "start": 21.14
+    },
+    {
+      "id": "kunyit",
+      "label": "Kunyit (Kurkumin)",
+      "start": 22.54
+    },
+    {
+      "id": "temulawak",
+      "label": "Temulawak",
+      "start": 23.38
+    },
+    {
+      "id": "kayumanis",
+      "label": "Kayu Manis",
+      "start": 24.46
+    },
+    {
+      "id": "madu",
+      "label": "Madu Alami",
+      "start": 25.78
     }
   ]
 }
