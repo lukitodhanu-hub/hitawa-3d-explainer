@@ -40,7 +40,7 @@ const renderer = new THREE.WebGLRenderer({
 renderer.setSize(WIDTH, HEIGHT, false);
 renderer.setPixelRatio(1);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 0.95;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x04060a);
@@ -48,30 +48,30 @@ scene.fog = new THREE.FogExp2(0x04060a, 0.045);
 
 const pmremGenerator = new THREE.PMREMGenerator(renderer);
 scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.65;
+scene.environmentIntensity = 0.45;
 
 const camera = new THREE.PerspectiveCamera(40, WIDTH / HEIGHT, 0.1, 100);
-camera.position.set(0, 0.6, 8.2);
+camera.position.set(0, 0.5, 8.4);
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloomPass = new UnrealBloomPass(new THREE.Vector2(WIDTH, HEIGHT), 0.55, 0.45, 0.78);
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(WIDTH, HEIGHT), 0.48, 0.4, 1.15);
 composer.addPass(bloomPass);
 
 // --- 3-Point Dark Studio Lighting ---
-const keyLight = new THREE.DirectionalLight(0xfff5e4, 2.4);
+const keyLight = new THREE.DirectionalLight(0xfff1dc, 1.35);
 keyLight.position.set(4, 6, 5);
 scene.add(keyLight);
 
-const rimCyan = new THREE.DirectionalLight(0x38bdf8, 2.8);
+const rimCyan = new THREE.DirectionalLight(0x38bdf8, 1.9);
 rimCyan.position.set(-5, 3, -4);
 scene.add(rimCyan);
 
-const rimGold = new THREE.DirectionalLight(0xfbbf24, 2.2);
+const rimGold = new THREE.DirectionalLight(0xfbbf24, 1.6);
 rimGold.position.set(5, -2, -3);
 scene.add(rimGold);
 
-const fillLight = new THREE.AmbientLight(0x1e293b, 0.9);
+const fillLight = new THREE.AmbientLight(0x1e293b, 0.65);
 scene.add(fillLight);
 
 // Subtle dark studio floor reflection disc
@@ -193,49 +193,82 @@ for (let i = 0; i < 64; i++) {
 // =========================================================
 // 2. 3D HUMAN KNEE JOINT (Femur, Tibia, Cartilage, Pain/Healing)
 // =========================================================
+function createPorousBoneTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#b99f7d';
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 420; i++) {
+    const x = (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1 * 256;
+    const y = (Math.sin(i * 78.233) * 19341.123 % 1 + 1) % 1 * 256;
+    const r = 2 + (i % 7) * 1.4;
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(65, 42, 22, 0.58)' : 'rgba(92, 64, 38, 0.42)';
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+const porousTex = createPorousBoneTexture();
 const boneMat = new THREE.MeshPhysicalMaterial({
-  color: 0xe7dcc8,
-  roughness: 0.45,
-  metalness: 0.05,
-  clearcoat: 0.2,
-  transparent: true,
-  opacity: 0.96,
+  color: 0xc2ab8b,
+  roughness: 0.72,
+  metalness: 0.02,
+  clearcoat: 0.12,
+  envMapIntensity: 0.3,
+});
+const bonePorousMat = new THREE.MeshStandardMaterial({
+  map: porousTex,
+  bumpMap: porousTex,
+  bumpScale: 0.08,
+  roughness: 0.85,
+  metalness: 0.0,
 });
 
 const cartilageMat = new THREE.MeshPhysicalMaterial({
-  color: 0xbae6fd,
-  emissive: 0x0ea5e9,
+  color: 0x7dd3fc,
+  emissive: 0x0284c7,
   emissiveIntensity: 0.35,
-  roughness: 0.15,
-  transmission: 0.45,
+  roughness: 0.18,
+  transmission: 0.4,
   transparent: true,
   opacity: 0.88,
 });
 
 const femurGroup = new THREE.Group();
-const femurShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 1.5, 32), boneMat);
-femurShaft.position.y = 1.15;
-const femurCondyleL = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 24), boneMat);
-femurCondyleL.scale.set(0.95, 0.85, 1.15);
-femurCondyleL.position.set(-0.28, 0.42, 0);
+const femurShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.46, 1.4, 32), boneMat);
+femurShaft.position.y = 1.1;
+const femurCutaway = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.95, 0.25), bonePorousMat);
+femurCutaway.position.set(0, 0.85, 0.36);
+const femurCondyleL = new THREE.Mesh(new THREE.SphereGeometry(0.4, 24, 24), boneMat);
+femurCondyleL.scale.set(0.95, 0.85, 1.12);
+femurCondyleL.position.set(-0.26, 0.42, 0);
 const femurCondyleR = femurCondyleL.clone();
-femurCondyleR.position.x = 0.28;
-const femurCartilage = new THREE.Mesh(new THREE.SphereGeometry(0.43, 24, 24), cartilageMat);
-femurCartilage.scale.set(1.45, 0.45, 1.05);
-femurCartilage.position.set(0, 0.26, 0);
-femurGroup.add(femurShaft, femurCondyleL, femurCondyleR, femurCartilage);
+femurCondyleR.position.x = 0.26;
+const femurCartilage = new THREE.Mesh(new THREE.SphereGeometry(0.41, 24, 24), cartilageMat);
+femurCartilage.scale.set(1.42, 0.42, 1.04);
+femurCartilage.position.set(0, 0.25, 0);
+femurGroup.add(femurShaft, femurCutaway, femurCondyleL, femurCondyleR, femurCartilage);
 
 const tibiaGroup = new THREE.Group();
-const tibiaShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.36, 1.55, 32), boneMat);
-tibiaShaft.position.y = -1.15;
-const tibiaPlateau = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.48, 0.35, 32), boneMat);
+const tibiaShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.34, 1.42, 32), boneMat);
+tibiaShaft.position.y = -1.1;
+const tibiaPlateau = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.46, 0.34, 32), boneMat);
 tibiaPlateau.position.y = -0.35;
-const meniscusL = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.08, 16, 32), cartilageMat);
+const tibiaCutaway = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, 0.26), bonePorousMat);
+tibiaCutaway.position.set(0, -0.78, 0.36);
+const meniscusL = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.075, 16, 32), cartilageMat);
 meniscusL.rotation.x = Math.PI / 2;
-meniscusL.position.set(-0.26, -0.1, 0);
+meniscusL.position.set(-0.25, -0.1, 0);
 const meniscusR = meniscusL.clone();
-meniscusR.position.x = 0.26;
-tibiaGroup.add(tibiaShaft, tibiaPlateau, meniscusL, meniscusR);
+meniscusR.position.x = 0.25;
+tibiaGroup.add(tibiaShaft, tibiaPlateau, tibiaCutaway, meniscusL, meniscusR);
 
 // Inflammation / Healing core inside the joint
 const painMat = new THREE.MeshStandardMaterial({
@@ -498,11 +531,11 @@ window.seekTo = function seekTo(seconds) {
   }
 
   // Joint position & healing transition
-  const jointScale = lerp(0.88, 1.28, wJoint) * (wEnd > 0.5 ? 0.95 : 1.0);
+  const jointScale = lerp(0.86, 0.96, wJoint) * (wEnd > 0.5 ? 0.92 : 1.0);
   jointGroup.scale.setScalar(Math.max(0.001, jointScale * Math.max(wHook, wJoint, wEnd)));
   jointGroup.position.set(
     lerp(1.05, 0.0, wJoint) + lerp(0, -1.0, wEnd),
-    Math.sin(t * 1.1 + 1.0) * 0.05,
+    0.22 * wJoint + Math.sin(t * 1.1 + 1.0) * 0.05,
     0
   );
   jointGroup.rotation.y = lerp(-0.35, 0.25, progress) * 0.6 + Math.sin(t * 0.5) * 0.25;
@@ -511,7 +544,7 @@ window.seekTo = function seekTo(seconds) {
   const healFactor = clamp01(smoothstep(s3 + 1.5, s4 + 2.0, t));
   painCore.material.color.setHex(0xff4d4d).lerp(new THREE.Color(0x38bdf8), healFactor);
   painCore.material.emissive.setHex(0xff2a2a).lerp(new THREE.Color(0x0ea5e9), healFactor);
-  painCore.material.emissiveIntensity = lerp(2.8, 1.2, healFactor) + Math.sin(t * 5) * 0.3;
+  painCore.material.emissiveIntensity = lerp(2.8, 1.35, healFactor) + Math.sin(t * 5) * 0.3;
   femurGroup.rotation.z = Math.sin(t * 1.5) * 0.06 * healFactor;
 
   for (const p of jointParticles) {
@@ -546,8 +579,8 @@ window.seekTo = function seekTo(seconds) {
   pedestalGroup.scale.setScalar(Math.max(0.001, wEnd));
 
   // Camera Choreography
-  const camZ = lerp(8.2, 6.2, wCut) - wJoint * 1.1 + wEnd * 0.4;
-  camera.position.set(Math.sin(t * 0.35) * 0.25, 0.35 + Math.cos(t * 0.4) * 0.1, camZ);
+  const camZ = lerp(8.3, 6.4, wCut) + wJoint * 0.15 + wEnd * 0.5;
+  camera.position.set(Math.sin(t * 0.35) * 0.22, 0.32 + Math.cos(t * 0.4) * 0.08, camZ);
   camera.lookAt(0, 0, 0);
 
   // Update HTML Overlays
