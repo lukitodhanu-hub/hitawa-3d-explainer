@@ -353,11 +353,11 @@ pedestalGroup.add(pedestal, pedestalGlow);
 // 5. FLOATING MINIMALIST CALLOUT LABELS
 // =========================================================
 const calloutDefs = [
-  { id: 'lbl-milk', text: 'Susu Kambing Etawa', gold: false, stage: 'start', pos: new THREE.Vector3(-0.9, 0.6, 0.4) },
-  { id: 'lbl-herbs', text: 'Jahe, Kunyit & Temulawak', gold: true, stage: 'middle_1', pos: new THREE.Vector3(0.0, 0.25, 0.85) },
-  { id: 'lbl-absorb', text: 'Partikel Mikro Mudah Diserap', gold: false, stage: 'middle_2', pos: new THREE.Vector3(0.2, 0.35, 0.5) },
-  { id: 'lbl-curcumin', text: 'Kurkumin & Gingerol', gold: true, stage: 'near_end', pos: new THREE.Vector3(-0.55, 0.12, 0.4) },
-  { id: 'lbl-calcium', text: 'Kalsium & Magnesium', gold: false, stage: 'near_end', pos: new THREE.Vector3(0.45, 0.9, 0.3) },
+  { id: 'lbl-milk', text: 'Temuan: Inflamasi Sendi', gold: true, stage: 'start', pos: new THREE.Vector3(0.75, 0.25, 0.4) },
+  { id: 'lbl-herbs', text: 'Sampel: Etawa & Rempah Aktif', gold: true, stage: 'middle_1', pos: new THREE.Vector3(0.0, 0.25, 0.85) },
+  { id: 'lbl-absorb', text: 'Uji Serap Partikel Mikro', gold: false, stage: 'middle_2', pos: new THREE.Vector3(0.2, 0.35, 0.5) },
+  { id: 'lbl-curcumin', text: 'Kurkumin Redam Radang', gold: true, stage: 'near_end', pos: new THREE.Vector3(-0.55, 0.12, 0.4) },
+  { id: 'lbl-calcium', text: 'Kalsium Kunci Tulang', gold: false, stage: 'near_end', pos: new THREE.Vector3(0.45, 0.9, 0.3) },
 ];
 
 const calloutEls = calloutDefs.map((def) => {
