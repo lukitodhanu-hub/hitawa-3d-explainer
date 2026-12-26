@@ -6,11 +6,15 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import timeline from './timeline.json';
 
 // --- DOM Elements ---
+const stage = document.getElementById('stage');
 const canvas = document.getElementById('webgl-canvas');
 const captionBox = document.getElementById('caption-box');
 const labelsLayer = document.getElementById('labels-layer');
 const hud = document.getElementById('preview-hud');
 const btnPlay = document.getElementById('btn-play');
+const btnToggleHud = document.getElementById('btn-toggle-hud');
+const btnShowHud = document.getElementById('btn-show-hud');
+const stagePills = document.getElementById('stage-pills');
 const scrubber = document.getElementById('scrubber');
 const timeDisplay = document.getElementById('time-display');
 const sceneDisplay = document.getElementById('scene-display');
@@ -18,6 +22,14 @@ const voiceAudio = document.getElementById('voice-audio');
 
 const WIDTH = 1080;
 const HEIGHT = 1920;
+
+function fitStage() {
+  if (!stage) return;
+  const scale = Math.min(window.innerWidth / WIDTH, window.innerHeight / HEIGHT);
+  stage.style.transform = `scale(${scale})`;
+}
+fitStage();
+window.addEventListener('resize', fitStage);
 
 // --- Three.js Renderer & Postprocessing ---
 const renderer = new THREE.WebGLRenderer({
@@ -378,10 +390,10 @@ function updateCallouts(activeStageId, stageProgress) {
       continue;
     }
     v.copy(item.pos).project(camera);
-    const sx = (v.x * 0.5 + 0.5) * WIDTH;
-    const sy = (-v.y * 0.5 + 0.5) * HEIGHT;
-    item.el.style.left = `${sx}px`;
-    item.el.style.top = `${sy}px`;
+    const sx = (v.x * 0.5 + 0.5) * 100;
+    const sy = (-v.y * 0.5 + 0.5) * 100;
+    item.el.style.left = `${sx}%`;
+    item.el.style.top = `${sy}%`;
     item.el.style.opacity = String(fade.toFixed(3));
   }
 }
@@ -546,6 +558,11 @@ window.seekTo = function seekTo(seconds) {
   scrubber.value = String(t);
   timeDisplay.textContent = `${t.toFixed(1)}s / ${timeline.duration.toFixed(1)}s`;
   sceneDisplay.textContent = `Stage: ${activeScene.title}`;
+  if (stagePills) {
+    for (const pill of stagePills.children) {
+      pill.classList.toggle('active', pill.dataset.sceneId === activeScene.id);
+    }
+  }
 
   composer.render();
 };
@@ -558,6 +575,28 @@ scrubber.max = String(timeline.duration);
 let isPlaying = false;
 let currentTime = 0;
 let lastRaf = 0;
+
+if (stagePills) {
+  timeline.scenes.forEach((sc, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'stage-pill';
+    btn.dataset.sceneId = sc.id;
+    btn.textContent = `${idx + 1}. ${sc.title}`;
+    btn.addEventListener('click', () => {
+      currentTime = sc.start + 0.05;
+      voiceAudio.currentTime = currentTime;
+      window.seekTo(currentTime);
+    });
+    stagePills.appendChild(btn);
+  });
+}
+
+function toggleHud(forceHide) {
+  const hide = typeof forceHide === 'boolean' ? forceHide : !hud.classList.contains('hidden');
+  hud.classList.toggle('hidden', hide);
+  if (btnShowHud) btnShowHud.classList.toggle('hidden', !hide);
+}
 
 function tick(now) {
   if (!isPlaying) return;
@@ -595,9 +634,12 @@ scrubber.addEventListener('input', () => {
   window.seekTo(currentTime);
 });
 
+if (btnToggleHud) btnToggleHud.addEventListener('click', () => toggleHud(true));
+if (btnShowHud) btnShowHud.addEventListener('click', () => toggleHud(false));
+
 window.addEventListener('keydown', (e) => {
   if (e.key === 'h' || e.key === 'H') {
-    hud.classList.toggle('hidden');
+    toggleHud();
   }
 });
 

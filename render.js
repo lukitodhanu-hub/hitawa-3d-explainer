@@ -33,6 +33,8 @@ await page.goto('http://127.0.0.1:4173', { waitUntil: 'networkidle' });
 await page.evaluate(() => {
   const hud = document.getElementById('preview-hud');
   if (hud) hud.classList.add('hidden');
+  const showBtn = document.getElementById('btn-show-hud');
+  if (showBtn) showBtn.classList.add('hidden');
 });
 
 const ffmpeg = spawn(
